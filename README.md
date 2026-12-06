@@ -1,0 +1,2 @@
+# miyopi
+masak masak dulu
