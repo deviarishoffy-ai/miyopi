@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Dapur - Jurnal Resep & Peracik Menu Harian</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  </noscript>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --outer-sky: #dff3f8;
+      --outer-curve: #cceaf2;
+      --teal-frame: #1e9b98;
+      --teal-dark: #157c79;
+      --teal-soft-tint: rgba(255, 255, 255, 0.13);
+      --panel-white: #ffffff;
+      --surface-subtle: #f8fbfc;
+      --border-light: #e6eff2;
+
+      --ink-dark: #161e2e;
+      --ink-body: #475569;
+      --ink-muted: #7c8b9e;
+
+      --bar-ice: #d4eff6;
+      --bar-ice-hover: #bce5f0;
+      --butter-yellow: #f6d55c;
+      --butter-hover: #eec539;
+      --pastel-pink: #f6c6ce;
+      --card-sky: #d8eff8;
+
+      --mint-bg: #dff5f2;
+      --mint-ink: #147a77;
+      --warn-bg: #fef5d4;
+      --warn-ink: #9a6b00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--outer-sky);
+      color: var(--ink-body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Dekorasi garis lengkung halus di kanvas luar */
+    .outer-bg-waves {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Bingkai Aplikasi Utama (Teal Framed Inset Shell) */
+    .app-frame {
+      position: relative;
+      z-index: 1;
+      background-color: var(--teal-frame);
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(22, 30, 46, 0.09);
+      display: flex;
+      min-height: calc(100vh - 32px);
+    }
+
+    @media (min-width: 1024px) {
+      .app-frame {
+        padding: 14px 14px 14px 0;
+        min-height: calc(100vh - 48px);
+      }
+    }
+
+    /* Sidebar Kiri Teal */
+    .app-sidebar {
+      width: 244px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 0 12px 18px;
+      color: #ffffff;
+    }
+
+    /* Signature Tab Putih Menyambung ke Kanvas Kanan */
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 18px;
+      min-height: 48px;
+      border-top-left-radius: 9999px;
+      border-bottom-left-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      text-align: left;
+      transition: background-color 0.18s ease, color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .nav-item:hover:not(.is-active) {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-item.is-active {
+      background-color: var(--panel-white);
+      color: var(--ink-dark);
+      font-weight: 700;
+    }
+
+    .nav-item.is-active .nav-icon {
+      color: var(--teal-frame);
+    }
+
+    /* Lekukan halus atas & bawah tab aktif menyatu dengan panel putih */
+    @media (min-width: 900px) {
+      .nav-item.is-active::before,
+      .nav-item.is-active::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        width: 22px;
+        height: 22px;
+        background-color: transparent;
+        pointer-events: none;
+      }
+
+      .nav-item.is-active::before {
+        top: -22px;
+        border-bottom-right-radius: 22px;
+        box-shadow: 8px 8px 0 8px var(--panel-white);
+      }
+
+      .nav-item.is-active::after {
+        bottom: -22px;
+        border-top-right-radius: 22px;
+        box-shadow: 8px -8px 0 8px var(--panel-white);
+      }
+    }
+
+    /* Panel Utama Putih di Sisi Kanan */
+    .main-canvas {
+      flex: 1;
+      background-color: var(--panel-white);
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    @media (min-width: 768px) {
+      .main-canvas {
+        padding: 26px 32px;
+      }
+    }
+
+    /* Tombol Pil Teal & Kuning Mentega */
+    .btn-teal {
+      background-color: var(--teal-frame);
+      color: #ffffff;
+      border-radius: 9999px;
+      min-height: 44px;
+      font-weight: 600;
+      transition: background-color 0.16s ease, transform 0.1s ease;
+    }
+    .btn-teal:hover {
+      background-color: var(--teal-dark);
+    }
+    .btn-teal:active {
+      transform: scale(0.98);
+    }
+
+    .btn-butter {
+      background-color: var(--butter-yellow);
+      color: var(--ink-dark);
+      border-radius: 9999px;
+      min-height: 44px;
+      font-weight: 700;
+      transition: background-color 0.16s ease, transform 0.1s ease;
+    }
+    .btn-butter:hover {
+      background-color: var(--butter-hover);
+    }
+    .btn-butter:active {
+      transform: scale(0.98);
+    }
+
+    .btn-soft {
+      background-color: var(--surface-subtle);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-light);
+      border-radius: 9999px;
+      min-height: 44px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-soft:hover {
+      background-color: #eef6f8;
+      border-color: #cfe3ea;
+    }
+
+    /* Grafik Batang 7 Hari */
+    .chart-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 185px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .chart-bar-pill {
+      width: 24px;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+      background-color: var(--bar-ice);
+      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .chart-bar-pill {
+        width: 30px;
+      }
+    }
+
+    .chart-bar-col:hover .chart-bar-pill {
+      background-color: var(--bar-ice-hover);
+    }
+
+    .chart-bar-col.is-selected .chart-bar-pill {
+      background-color: var(--butter-yellow);
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 25px rgba(22, 30, 46, 0.09);
+      white-space: nowrap;
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .chart-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+    }
+
+    /* Baris Daftar Resep ala Referensi */
+    .recipe-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 12px;
+      border-bottom: 1px solid #f0f5f7;
+      border-radius: 14px;
+      transition: background-color 0.15s ease;
+    }
+    .recipe-row:hover {
+      background-color: #f9fcfd;
+    }
+    .recipe-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Chip Bahan Kulkas */
+    .fridge-chip {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-light);
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .fridge-chip:hover {
+      border-color: var(--teal-frame);
+      background-color: #f2fbfb;
+    }
+    .fridge-chip.is-active {
+      background-color: var(--teal-frame);
+      border-color: var(--teal-frame);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Drawer Mobile (< 900px) */
+    @media (max-width: 899px) {
+      .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        width: 270px;
+        background-color: var(--teal-frame);
+        padding: 20px 14px;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        box-shadow: 12px 0 35px rgba(22, 30, 46, 0.25);
+      }
+      .app-sidebar.is-open {
+        transform: translateX(0);
+      }
+      .nav-item {
+        border-radius: 9999px;
+      }
+    }
+
+    /* Fokus Keyboard */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--teal-frame);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 lg:p-6">
+
+  <!-- Garis lengkung dekoratif di latar luar biru es -->
+  <svg class="outer-bg-waves" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-80 650 C 260 580, 420 790, 760 720 C 1100 650, 1280 410, 1540 460" stroke="#c3e6ef" stroke-width="2.5" />
+    <path d="M-60 220 C 280 310, 560 90, 920 180 C 1220 255, 1340 140, 1520 110" stroke="#cbeaf3" stroke-width="2" />
+  </svg>
+
+  <!-- Backdrop Drawer Mobile -->
+  <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden"></div>
+
+  <!-- BINGKAI UTAMA APLIKASI (TEAL INSET SHELL) -->
+  <div class="app-frame max-w-[1380px] mx-auto">
+
+    <!-- SIDEBAR KIRI TEAL -->
+    <aside id="appSidebar" class="app-sidebar" aria-label="Menu Utama">
+      <div class="space-y-7">
+        <!-- Logo Atas -->
+        <div class="flex items-center justify-between pr-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center" style="background-color: rgba(255,255,255,0.16);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+                <line x1="6" y1="17" x2="18" y2="17" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-white font-bold text-lg tracking-tight block leading-none">Catatan Dapur</span>
+              <span class="text-white/75 text-[11px] font-medium mt-1 block">Jurnal Masak Harian</span>
+            </div>
+          </div>
+
+          <button type="button" id="btnCloseMobileNav" class="md:hidden w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15" aria-label="Tutup menu navigasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Daftar Menu Navigasi Vertikal -->
+        <nav class="space-y-1.5" aria-label="Navigasi Halaman">
+          <button type="button" data-nav="jurnal" class="nav-item is-active">
+            <svg class="nav-icon shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Jurnal Masak</span>
+          </button>
+
+          <button type="button" data-nav="kulkas" class="nav-item">
+            <svg class="nav-icon shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="3" />
+              <line x1="5" y1="10" x2="19" y2="10" />
+              <line x1="9" y1="6" x2="9" y2="7" />
+              <line x1="9" y1="14" x2="9" y2="17" />
+            </svg>
+            <span class="flex-1">Cek Kulkas</span>
+            <span id="sidebarFridgeBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">0</span>
+          </button>
+
+          <button type="button" data-nav="ai" class="nav-item">
+            <svg class="nav-icon shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4" />
+              <path d="m16.2 7.8 2.9-2.9" />
+              <path d="M18 12h4" />
+              <path d="m16.2 16.2 2.9 2.9" />
+              <path d="M12 18v4" />
+              <path d="m4.9 19.1 2.9-2.9" />
+              <path d="M2 12h4" />
+              <path d="m4.9 4.9 2.9 2.9" />
+            </svg>
+            <span>Peracik AI</span>
+          </button>
+
+          <button type="button" data-nav="planner" class="nav-item">
+            <svg class="nav-icon shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span class="flex-1">Rencana Mingguan</span>
+            <span id="sidebarPlannerBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">0</span>
+          </button>
+
+          <button type="button" data-nav="belanja" class="nav-item">
+            <svg class="nav-icon shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span class="flex-1">Daftar Belanja</span>
+            <span id="sidebarShopBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Kartu Aksen Bawah Sidebar (Siluet Kucing & Lingkaran Pastel Pink ala Referensi) -->
+      <div class="mr-3 mt-6 rounded-[20px] p-4 relative overflow-hidden" style="background-color: var(--teal-soft-tint);">
+        <!-- Ilustrasi Siluet Kucing Hitam + Lingkaran Pastel Pink -->
+        <div class="relative h-24 mb-2 flex items-end justify-center">
+          <div class="w-11 h-11 rounded-full absolute right-6 top-3" style="background-color: var(--pastel-pink);"></div>
+          <svg width="78" height="86" viewBox="0 0 80 90" fill="none" aria-hidden="true" class="relative z-10">
+            <!-- Ekor melengkung -->
+            <path d="M54 76 C 68 74, 72 58, 63 50 C 58 46, 54 52, 58 56 C 62 60, 60 68, 52 70" fill="#161e2e" />
+            <!-- Badan kucing duduk -->
+            <path d="M24 80 C 22 62, 26 44, 33 36 L 45 36 C 52 44, 55 62, 53 80 Z" fill="#161e2e" />
+            <!-- Kepala & telinga kucing -->
+            <circle cx="38" cy="26" r="12" fill="#161e2e" />
+            <polygon points="27,21 29,8 36,16" fill="#161e2e" />
+            <polygon points="49,21 47,8 40,16" fill="#161e2e" />
+          </svg>
+        </div>
+        <h2 class="text-white font-bold text-base leading-snug">Bingung Masak Apa?</h2>
+        <p class="text-white/80 text-xs mt-1 leading-relaxed">Dapatkan pasangan lauk dan sayur dalam sekali klik.</p>
+        <button type="button" id="btnSidebarRandom" class="btn-butter w-full mt-3.5 text-sm">
+          Acak Menu
+        </button>
+      </div>
+    </aside>
+
+    <!-- PANEL UTAMA PUTIH DI SISI KANAN -->
+    <div class="main-canvas">
+
+      <!-- HEADER ATAS DI DALAM PANEL PUTIH -->
+      <header class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b" style="border-color: #f0f5f7;">
+        <div class="flex items-center gap-3 flex-1 min-w-[220px] max-w-md">
+          <!-- Tombol Hamburger Mobile -->
+          <button type="button" id="btnOpenMobileNav" class="md:hidden w-11 h-11 rounded-full flex items-center justify-center border shrink-0" style="border-color: var(--border-light); color: var(--ink-dark);" aria-label="Buka menu navigasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+
+          <!-- Input Pencarian Minimalis -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="globalSearchInput" type="text" placeholder="Cari resep atau bahan di kulkas..." class="w-full pl-10 pr-4 rounded-full text-sm bg-transparent border border-transparent focus:border-[#d4eff6] focus:bg-[#f8fbfc] transition-colors" style="min-height: 44px; color: var(--ink-dark);" />
+          </div>
+        </div>
+
+        <!-- Kanan: Status Bahan Kulkas & Keranjang Belanja -->
+        <div class="flex items-center gap-3">
+          <button type="button" id="btnHeaderFridgeStatus" class="px-3.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors" style="background-color: var(--mint-bg); color: var(--mint-ink); min-height: 44px;">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--teal-frame);"></span>
+            <span id="headerFridgeText">0 bahan kulkas</span>
+          </button>
+
+          <button type="button" id="btnHeaderShopping" class="relative w-11 h-11 rounded-full border flex items-center justify-center transition-colors hover:bg-[#f8fbfc]" style="border-color: var(--border-light); color: var(--ink-dark);" aria-label="Buka Daftar Belanja">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span id="headerShopCount" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full text-[11px] font-bold flex items-center justify-center" style="background-color: var(--butter-yellow); color: var(--ink-dark);">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== VIEW 1: JURNAL MASAK (BERANDA UTAMA) ==================== -->
+      <section id="view-jurnal" class="pt-6 space-y-7">
+
+        <!-- Baris Judul Besar + Tombol Pil Teal -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--ink-dark);">Jurnal Masak</h1>
+            <div class="flex flex-wrap items-center gap-4 mt-1.5 text-xs sm:text-sm">
+              <span class="font-medium" style="color: var(--ink-muted);">Jadwal Masak: <strong id="selectedDaySummaryLabel" class="font-semibold" style="color: var(--ink-dark);">Senin sampai Minggu</strong></span>
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium" style="color: var(--ink-muted);">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--butter-yellow);"></span> Hari Dipilih
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium" style="color: var(--ink-muted);">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--bar-ice);"></span> Terjadwal
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btnTopOpenAi" class="btn-teal px-5 text-sm inline-flex items-center gap-2 shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>+ Racik Resep AI</span>
+          </button>
+        </div>
+
+        <!-- GRAFIK BATANG INTERAKTIF 7 HARI (KESIAPAN MENU MINGGUAN) -->
+        <div class="rounded-2xl pt-8 pb-4 px-3 sm:px-6 border" style="background-color: #ffffff; border-color: #f0f5f7;">
+          <div class="flex items-stretch gap-3">
+            <!-- Label Sumbu Y -->
+            <div class="hidden sm:flex flex-col justify-between text-[11px] font-medium pb-7 pr-2 select-none" style="color: var(--ink-muted);">
+              <span>3 Menu</span>
+              <span>2 Menu</span>
+              <span>1 Menu</span>
+              <span>0</span>
+            </div>
+
+            <!-- Area 7 Batang Vertikal -->
+            <div class="flex-1 relative">
+              <!-- Garis bantu horizontal tipis -->
+              <div class="absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between pointer-events-none" aria-hidden="true">
+                <div class="border-b border-dashed border-slate-100"></div>
+                <div class="border-b border-dashed border-slate-100"></div>
+                <div class="border-b border-dashed border-slate-100"></div>
+                <div class="border-b border-slate-100"></div>
+              </div>
+
+              <div id="weeklyBarChart" class="relative z-10 grid grid-cols-7 gap-2 sm:gap-4 items-end"></div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Menu pada Hari yang Diklik -->
+          <div id="selectedDayDetailStrip" class="mt-4 pt-3.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm" style="border-color: #f0f5f7;"></div>
+        </div>
+
+        <!-- BAGIAN BAWAH 2 KOLOM: KIRI DAFTAR RESEP (68%), KANAN KARTU PASTEL (32%) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Kolom Kiri: Rekomendasi Masak Hari Ini (8 Kolom) -->
+          <div class="lg:col-span-8 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg sm:text-xl font-bold" style="color: var(--ink-dark);">Rekomendasi Masak Hari Ini</h2>
+              <button type="button" id="btnToggleShowAllRecipes" class="text-sm font-semibold inline-flex items-center gap-1 hover:underline" style="color: var(--teal-frame); min-height: 44px;">
+                <span id="showAllLabel">Lihat semua</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Filter Pil Kategori -->
+            <div id="jurnalCategoryPills" class="flex items-center gap-2 overflow-x-auto pb-1">
+              <button type="button" data-cat="all" class="btn-teal px-4 text-xs shrink-0">Semua</button>
+              <button type="button" data-cat="ready" class="btn-soft px-4 text-xs shrink-0">Siap Masak</button>
+              <button type="button" data-cat="Lauk Utama" class="btn-soft px-4 text-xs shrink-0">Lauk Utama</button>
+              <button type="button" data-cat="Sayur & Kuah" class="btn-soft px-4 text-xs shrink-0">Sayur &amp; Kuah</button>
+              <button type="button" data-cat="Menu Lengkap" class="btn-soft px-4 text-xs shrink-0">Menu Lengkap</button>
+              <button type="button" data-cat="saved" class="btn-soft px-4 text-xs shrink-0">Favorit</button>
+            </div>
+
+            <!-- Daftar Baris Resep Bersih -->
+            <div id="jurnalRecipeList" class="divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- Kolom Kanan: Kartu Aksen Pastel Biru Langit + Dekorasi Pink & Teal (4 Kolom) -->
+          <div class="lg:col-span-4">
+            <div class="rounded-[24px] p-6 relative overflow-hidden flex flex-col justify-between min-h-[290px]" style="background-color: var(--card-sky);">
+              <div class="relative z-10 space-y-2.5 max-w-[230px]">
+                <h2 class="text-xl font-extrabold leading-snug" style="color: var(--ink-dark);">Bahan kulkas menumpuk?</h2>
+                <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--ink-body);">
+                  Masukkan sisa bahan yang ada di dapur, biarkan AI meracik menu rumahan praktis untuk Anda.
+                </p>
+                <div class="pt-2">
+                  <button type="button" id="btnCardOpenAi" class="btn-butter px-6 text-sm">
+                    Racik Sekarang
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dekorasi Geometris & Daun Tropis Minimalis Pastel Pink & Teal (ala Referensi) -->
+              <svg class="w-44 h-40 self-end -mr-6 -mb-6 pointer-events-none" viewBox="0 0 200 180" fill="none" aria-hidden="true">
+                <!-- Tangga / blok geometris pastel pink -->
+                <path d="M90 180 L90 145 L115 145 L115 120 L140 120 L140 95 L165 95 L165 70 L200 70 L200 180 Z" fill="#f6c6ce" />
+                <!-- Daun tropis teal kiri -->
+                <path d="M35 180 C 30 148, 12 128, 0 122 C 20 122, 38 136, 46 162 C 45 134, 52 110, 68 96 C 64 118, 60 142, 56 168 C 68 144, 86 130, 106 126 C 88 138, 74 156, 66 180 Z" fill="#1e9b98" />
+                <!-- Pohon palem teal kanan -->
+                <path d="M168 130 C 166 105, 169 80, 174 58" stroke="#157c79" stroke-width="4" stroke-linecap="round" />
+                <path d="M174 58 C 160 48, 146 50, 138 58 C 150 56, 162 58, 174 58 Z" fill="#1e9b98" />
+                <path d="M174 58 C 164 40, 150 36, 140 40 C 152 42, 164 48, 174 58 Z" fill="#1e9b98" />
+                <path d="M174 58 C 186 44, 198 46, 204 54 C 194 52, 184 54, 174 58 Z" fill="#1e9b98" />
+                <path d="M174 58 C 184 38, 196 36, 204 42 C 192 42, 182 48, 174 58 Z" fill="#1e9b98" />
+              </svg>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: CEK KULKAS ==================== -->
+      <section id="view-kulkas" class="hidden pt-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--ink-dark);">Cek Bahan Kulkas</h1>
+            <p class="text-sm mt-1" style="color: var(--ink-muted);">Pilih bahan yang tersedia di dapur Anda untuk melihat resep yang langsung siap dimasak.</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="btnClearFridgeAll" class="btn-soft px-4 text-sm">Bersihkan Pilihan</button>
+            <button type="button" id="btnGoToRecipesFromFridge" class="btn-teal px-5 text-sm">Lihat Kecocokan Resep</button>
+          </div>
+        </div>
+
+        <!-- Kotak Chip Bahan Dapur -->
+        <div class="rounded-2xl p-5 sm:p-6 border space-y-5" style="background-color: var(--surface-subtle); border-color: var(--border-light);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-bold" style="color: var(--ink-dark);">Daftar Bahan Dapur Populer</span>
+            <span id="fridgeViewCounter" class="text-xs font-bold px-3 py-1 rounded-full" style="background-color: var(--mint-bg); color: var(--mint-ink);">0 bahan dipilih</span>
+          </div>
+
+          <div id="fridgeChipsGrid" class="flex flex-wrap gap-2.5"></div>
+
+          <!-- Form Tambah Bahan Kustom -->
+          <form id="fridgeCustomForm" class="pt-4 border-t flex flex-col sm:flex-row gap-2.5" style="border-color: var(--border-light);">
+            <label for="fridgeCustomInput" class="sr-only">Tambah bahan dapur lainnya</label>
+            <input id="fridgeCustomInput" type="text" placeholder="Tambah bahan lain di dapur (contoh: jagung manis, buncis, teri medan)..." class="flex-1 px-4 rounded-full border text-sm bg-white" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);" />
+            <button type="submit" class="btn-teal px-6 text-sm shrink-0">Tambah Bahan</button>
+          </form>
+        </div>
+
+        <!-- Ringkasan Resep yang Siap Masak dari Bahan Terpilih -->
+        <div class="space-y-3">
+          <h2 class="text-lg font-bold" style="color: var(--ink-dark);">Resep Paling Cocok dengan Isi Kulkas Anda</h2>
+          <div id="fridgeMatchedPreviewList" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: PERACIK AI ==================== -->
+      <section id="view-ai" class="hidden pt-6 space-y-6">
+        <div class="max-w-3xl">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--ink-dark);">Peracik Resep AI</h1>
+          <p class="text-sm mt-1" style="color: var(--ink-muted);">Punya bahan sisa tanggung? Tuliskan bahan yang ada, dan kami racik resep rumahan yang lezat lengkap dengan takaran serta langkah memasak.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Form Input Peracik AI -->
+          <form id="aiGeneratorForm" class="lg:col-span-6 rounded-2xl p-5 sm:p-6 border space-y-4" style="background-color: var(--surface-subtle); border-color: var(--border-light);">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="aiIngredientsField" class="text-xs font-bold uppercase tracking-wider" style="color: var(--ink-dark);">Bahan yang tersedia</label>
+                <button type="button" id="btnPullFromFridge" class="text-xs font-bold hover:underline" style="color: var(--teal-frame); min-height: 32px;">Ambil dari Cek Kulkas</button>
+              </div>
+              <textarea id="aiIngredientsField" rows="3" required placeholder="Contoh: 3 butir telur, setengah papan tempe, daun bawang, sisa nasi putih..." class="w-full p-3.5 rounded-2xl border text-sm bg-white" style="border-color: var(--border-light); color: var(--ink-dark);"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="aiStyleField" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ink-dark);">Gaya Masakan</label>
+                <select id="aiStyleField" class="w-full px-4 rounded-full border text-sm bg-white" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);">
+                  <option value="Rumahan praktis">Rumahan praktis</option>
+                  <option value="Tumis cepat">Tumis cepat</option>
+                  <option value="Berkuah hangat">Berkuah hangat</option>
+                  <option value="Goreng garing">Goreng garing</option>
+                  <option value="Kukus atau rebus sehat">Kukus atau rebus sehat</option>
+                </select>
+              </div>
+              <div>
+                <label for="aiDurationField" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ink-dark);">Target Waktu</label>
+                <select id="aiDurationField" class="w-full px-4 rounded-full border text-sm bg-white" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);">
+                  <option value="15">15 menit</option>
+                  <option value="25" selected>25 menit</option>
+                  <option value="40">40 menit</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="aiPreferenceField" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ink-dark);">Catatan Rasa (Opsional)</label>
+              <input id="aiPreferenceField" type="text" placeholder="Contoh: tidak pedas untuk anak, gurih manis..." class="w-full px-4 rounded-full border text-sm bg-white" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);" />
+            </div>
+
+            <button type="submit" id="btnSubmitAiRecipe" class="btn-teal w-full text-sm inline-flex items-center justify-center gap-2">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2v4" />
+                <path d="m16.2 7.8 2.9-2.9" />
+                <path d="M18 12h4" />
+                <path d="m16.2 16.2 2.9 2.9" />
+                <path d="M12 18v4" />
+                <path d="m4.9 19.1 2.9-2.9" />
+                <path d="M2 12h4" />
+                <path d="m4.9 4.9 2.9 2.9" />
+              </svg>
+              <span>Racik Resep Sekarang</span>
+            </button>
+          </form>
+
+          <!-- Panel Hasil Racikan AI -->
+          <div id="aiOutputPanel" class="lg:col-span-6 rounded-2xl p-5 sm:p-6 border flex flex-col justify-center min-h-[280px]" style="background-color: #ffffff; border-color: var(--border-light);">
+            <div class="text-center space-y-2 py-8">
+              <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background-color: var(--card-sky); color: var(--teal-frame);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+                  <line x1="6" y1="17" x2="18" y2="17" />
+                </svg>
+              </div>
+              <h2 class="text-base font-bold" style="color: var(--ink-dark);">Hasil Racikan Akan Tampil di Sini</h2>
+              <p class="text-xs max-w-sm mx-auto" style="color: var(--ink-muted);">Isi bahan yang ada di sebelah kiri lalu tekan Racik Resep Sekarang. Resep dapat langsung disimpan ke Jurnal Masak.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: RENCANA MINGGUAN ==================== -->
+      <section id="view-planner" class="hidden pt-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--ink-dark);">Rencana Masak Mingguan</h1>
+            <p class="text-sm mt-1" style="color: var(--ink-muted);">Susun menu Sarapan, Makan Siang, dan Makan Malam untuk 7 hari. Data terhubung langsung dengan grafik beranda.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btnAutoFillPlanner" class="btn-teal px-4 text-xs sm:text-sm">Isi Otomatis Seminggu</button>
+            <button type="button" id="btnSendWeekToShop" class="btn-butter px-4 text-xs sm:text-sm">Kirim Bahan ke Belanja</button>
+            <button type="button" id="btnClearPlanner" data-confirm="false" class="btn-soft px-4 text-xs sm:text-sm" style="color: #b42318;">
+              <span id="clearPlannerText">Kosongkan Jadwal</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="plannerDaysGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- ==================== VIEW 5: DAFTAR BELANJA ==================== -->
+      <section id="view-belanja" class="hidden pt-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--ink-dark);">Daftar Belanja</h1>
+            <p class="text-sm mt-1" style="color: var(--ink-muted);">Kumpulan bahan yang kurang dari resep pilihan maupun jadwal masak mingguan Anda.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btnCopyShopList" class="btn-teal px-4 text-xs sm:text-sm">Salin Daftar</button>
+            <button type="button" id="btnClearCheckedShop" class="btn-soft px-4 text-xs sm:text-sm">Hapus yang Terbeli</button>
+          </div>
+        </div>
+
+        <!-- Tambah Item Belanja Manual -->
+        <form id="addManualShopForm" class="rounded-2xl p-4 border flex flex-col sm:flex-row gap-2.5" style="background-color: var(--surface-subtle); border-color: var(--border-light);">
+          <label for="manualShopInput" class="sr-only">Nama bahan belanja</label>
+          <input id="manualShopInput" type="text" required placeholder="Tulis bahan yang perlu dibeli (contoh: Minyak goreng 1 liter, Bawang merah 250 gr)..." class="flex-1 px-4 rounded-full border text-sm bg-white" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);" />
+          <label for="manualShopCat" class="sr-only">Kategori bahan</label>
+          <select id="manualShopCat" class="px-4 rounded-full border text-sm bg-white sm:w-48" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);">
+            <option value="Sayur & Segar">Sayur &amp; Segar</option>
+            <option value="Protein">Protein</option>
+            <option value="Bumbu & Dapur">Bumbu &amp; Dapur</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <button type="submit" class="btn-teal px-6 text-sm shrink-0">Tambah Item</button>
+        </form>
+
+        <div id="shoppingListContainer" class="space-y-4"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETAIL RESEP ==================== -->
+  <div id="recipeDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div id="detailModalBackdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[24px] bg-white p-5 sm:p-7 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b" style="border-color: var(--border-light);">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="detailCatBadge" class="text-xs font-bold px-3 py-1 rounded-full" style="background-color: var(--mint-bg); color: var(--mint-ink);">Kategori</span>
+            <span id="detailStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full">Siap Masak</span>
+            <span id="detailAiBadge" class="hidden text-xs font-bold px-3 py-1 rounded-full" style="background-color: var(--card-sky); color: var(--teal-dark);">Racikan AI</span>
+          </div>
+          <h2 id="detailModalTitle" class="text-xl sm:text-2xl font-extrabold" style="color: var(--ink-dark);">Judul Resep</h2>
+          <p id="detailModalMeta" class="text-xs font-medium" style="color: var(--ink-muted);">25 menit • 3 porsi</p>
+        </div>
+
+        <button type="button" id="btnCloseDetailModal" class="w-11 h-11 rounded-full border flex items-center justify-center shrink-0" style="border-color: var(--border-light); color: var(--ink-dark);" aria-label="Tutup detail resep">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Catatan Tips Koki -->
+      <div class="rounded-2xl p-4" style="background-color: #f2fbfb;">
+        <p class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--teal-frame);">Catatan Tips Dapur</p>
+        <p id="detailChefTip" class="text-sm leading-relaxed" style="color: var(--ink-dark);"></p>
+      </div>
+
+      <!-- Aksi Cepat Modal -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="btnDetailFav" class="btn-soft px-4 text-xs sm:text-sm inline-flex items-center gap-2">
+          <svg id="detailFavIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </svg>
+          <span id="detailFavLabel">Simpan Favorit</span>
+        </button>
+
+        <button type="button" id="btnDetailAddMissing" class="btn-butter px-4 text-xs sm:text-sm inline-flex items-center gap-2">
+          <span id="detailAddMissingLabel">Tambah Bahan Kurang ke Belanja</span>
+        </button>
+
+        <button type="button" id="btnDetailDeleteAi" data-confirm="false" class="hidden btn-soft px-4 text-xs sm:text-sm" style="color: #b42318;">
+          <span id="detailDeleteAiLabel">Hapus Resep AI</span>
+        </button>
+      </div>
+
+      <!-- Jadwalkan ke Hari Tertentu -->
+      <div class="rounded-2xl p-3.5 border flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5" style="background-color: var(--surface-subtle); border-color: var(--border-light);">
+        <span class="text-xs font-bold shrink-0" style="color: var(--ink-dark);">Pasang ke jadwal:</span>
+        <select id="detailScheduleDay" aria-label="Pilih hari" class="px-3.5 rounded-full border text-sm bg-white flex-1" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);">
+          <option value="Senin">Senin</option>
+          <option value="Selasa">Selasa</option>
+          <option value="Rabu">Rabu</option>
+          <option value="Kamis">Kamis</option>
+          <option value="Jumat">Jumat</option>
+          <option value="Sabtu">Sabtu</option>
+          <option value="Minggu">Minggu</option>
+        </select>
+        <select id="detailScheduleMeal" aria-label="Pilih waktu makan" class="px-3.5 rounded-full border text-sm bg-white flex-1" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);">
+          <option value="Sarapan">Sarapan</option>
+          <option value="Makan Siang" selected>Makan Siang</option>
+          <option value="Makan Malam">Makan Malam</option>
+        </select>
+        <button type="button" id="btnDetailConfirmSchedule" class="btn-teal px-5 text-sm shrink-0">Simpan</button>
+      </div>
+
+      <!-- Daftar Bahan dengan Kotak Centang Persiapan -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold" style="color: var(--ink-dark);">Takaran Bahan</h3>
+          <span class="text-xs" style="color: var(--ink-muted);">Centang bahan yang sudah disiapkan</span>
+        </div>
+        <ul id="detailIngredientsList" class="divide-y rounded-2xl border overflow-hidden" style="border-color: var(--border-light);"></ul>
+      </div>
+
+      <!-- Langkah Memasak -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold" style="color: var(--ink-dark);">Langkah Memasak</h3>
+          <span class="text-xs" style="color: var(--ink-muted);">Klik langkah untuk menandai selesai</span>
+        </div>
+        <ol id="detailStepsList" class="space-y-2.5"></ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ACAK MENU ==================== -->
+  <div id="randomMenuModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="randomModalHeading">
+    <div id="randomModalBackdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--teal-frame);">Inspirasi Cepat</span>
+          <h2 id="randomModalHeading" class="text-xl font-extrabold mt-0.5" style="color: var(--ink-dark);">Pasangan Menu Hari Ini</h2>
+        </div>
+        <button type="button" id="btnCloseRandomModal" class="w-11 h-11 rounded-full border flex items-center justify-center" style="border-color: var(--border-light); color: var(--ink-dark);" aria-label="Tutup modal acak menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="randomPairContainer" class="space-y-3"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t" style="border-color: var(--border-light);">
+        <button type="button" id="btnRerollPair" class="btn-soft px-4 text-sm">Acak Ulang</button>
+        <button type="button" id="btnApplyPairToSelectedDay" class="btn-teal px-5 text-sm">Pasang ke Jadwal Hari Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PILIH RESEP UNTUK SLOT JADWAL ==================== -->
+  <div id="slotModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="slotModalHeading">
+    <div id="slotModalBackdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-md max-h-[85vh] flex flex-col rounded-[24px] bg-white p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p id="slotModalSub" class="text-xs font-bold" style="color: var(--teal-frame);">Senin • Makan Siang</p>
+          <h2 id="slotModalHeading" class="text-lg font-extrabold" style="color: var(--ink-dark);">Pilih Menu Masakan</h2>
+        </div>
+        <button type="button" id="btnCloseSlotModal" class="w-11 h-11 rounded-full border flex items-center justify-center" style="border-color: var(--border-light); color: var(--ink-dark);" aria-label="Tutup pemilih menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <input id="slotSearchInput" type="text" placeholder="Cari judul resep..." class="w-full px-4 rounded-full border text-sm bg-white" style="border-color: var(--border-light); min-height: 44px; color: var(--ink-dark);" />
+      <div id="slotRecipesList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastArea" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    // ==================== DATA AWAL BAHAN & RESEP ====================
+    const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const MEAL_SLOTS = ['Sarapan', 'Makan Siang', 'Makan Malam'];
+
+    const DEFAULT_FRIDGE_OPTIONS = [
+      'Telur', 'Ayam', 'Tahu', 'Tempe', 'Udang', 'Ikan',
+      'Bawang Putih', 'Bawang Merah', 'Cabai', 'Tomat',
+      'Kecap Manis', 'Saus Tiram', 'Wortel', 'Bayam',
+      'Kangkung', 'Brokoli', 'Jamur', 'Nasi Putih', 'Santan', 'Kentang'
+    ];
+
+    const INITIAL_RECIPES = [
+      {
+        id: 'r-1',
+        title: 'Ayam Suwir Kemangi Pedas Gurih',
+        category: 'Lauk Utama',
+        time: 25,
+        servings: 3,
+        avatarBg: '#e0f5f5',
+        avatarColor: '#1e9b98',
+        tip: 'Masukkan daun kemangi saat api sudah dimatikan agar aromanya tetap segar dan warnanya hijau cerah.',
+        ingredients: [
+          { name: 'Dada ayam filet, rebus dan suwir', amount: '300 gr', key: 'Ayam', shopCat: 'Protein' },
+          { name: 'Daun kemangi segar', amount: '1 genggam', key: 'Kemangi', shopCat: 'Sayur & Segar' },
+          { name: 'Bawang merah', amount: '6 siung', key: 'Bawang Merah', shopCat: 'Bumbu & Dapur' },
+          { name: 'Bawang putih', amount: '3 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+          { name: 'Cabai merah keriting', amount: '6 buah', key: 'Cabai', shopCat: 'Bumbu & Dapur' },
+          { name: 'Tomat merah', amount: '1 buah', key: 'Tomat', shopCat: 'Sayur & Segar' }
+        ],
+        steps: [
+          'Rebus dada ayam selama 15 menit hingga matang, angkat lalu suwir memanjang.',
+          'Haluskan bawang merah, bawang putih, cabai merah, dan tomat.',
+          'Tumis bumbu halus dengan sedikit minyak hingga harum matang.',
+          'Masukkan ayam suwir dan sedikit air kaldu rebusan, bumbui garam dan gula secukupnya.',
+          'Aduk hingga bumbu meresap, matikan api, lalu campurkan daun kemangi.'
+        ]
+      },
+      {
+        id: 'r-2',
+        title: 'Tumis Kangkung Terasi Bawang Putih',
+        category: 'Sayur & Kuah',
+        time: 12,
+        servings: 2,
+        avatarBg: '#fff7db',
+        avatarColor: '#9a6b00',
+        tip: 'Gunakan api besar dan tumis kangkung kurang dari 2 menit supaya teksturnya tetap renyah.',
+        ingredients: [
+          { name: 'Kangkung segar, siangi', amount: '2 ikat', key: 'Kangkung', shopCat: 'Sayur & Segar' },
+          { name: 'Bawang putih, iris tipis', amount: '4 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+          { name: 'Bawang merah, iris tipis', amount: '3 siung', key: 'Bawang Merah', shopCat: 'Bumbu & Dapur' },
+          { name: 'Cabai rawit merah', amount: '4 buah', key: 'Cabai', shopCat: 'Bumbu & Dapur' },
+          { name: 'Saus tiram', amount: '1 sdm', key: 'Saus Tiram', shopCat: 'Bumbu & Dapur' }
+        ],
+        steps: [
+          'Cuci bersih kangkung lalu tiriskan hingga air berkurang.',
+          'Tumis irisan bawang putih dan bawang merah di wajan panas hingga harum.',
+          'Masukkan cabai rawit, aduk singkat selama 15 detik.',
+          'Masukkan kangkung dan saus tiram, aduk cepat hingga layu merata lalu angkat.'
+        ]
+      },
+      {
+        id: 'r-3',
+        title: 'Tahu Tempe Bacem Teflon Praktis',
+        category: 'Lauk Utama',
+        time: 30,
+        servings: 4,
+        avatarBg: '#ffece6',
+        avatarColor: '#c2593f',
+        tip: 'Kerat permukaan tahu dan tempe sebelum diungkep agar bumbu manis gurih meresap sampai ke dalam.',
+        ingredients: [
+          { name: 'Tempe papan, potong tebal', amount: '1 papan', key: 'Tempe', shopCat: 'Protein' },
+          { name: 'Tahu putih padat', amount: '5 buah', key: 'Tahu', shopCat: 'Protein' },
+          { name: 'Bawang merah dan bawang putih halus', amount: '5 & 3 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+          { name: 'Kecap manis', amount: '4 sdm', key: 'Kecap Manis', shopCat: 'Bumbu & Dapur' },
+          { name: 'Gula merah sisir dan ketumbar bubuk', amount: '50 gr', key: 'Gula merah', shopCat: 'Bumbu & Dapur' }
+        ],
+        steps: [
+          'Susun tahu dan tempe di wajan bersama bumbu halus, gula merah, kecap manis, dan 350 ml air.',
+          'Masak dengan api sedang sambil ditutup hingga air menyusut dan bumbu mengental.',
+          'Angkat tahu tempe lalu panggang sebentar di teflon dengan sedikit minyak agar kecokelatan.'
+        ]
+      },
+      {
+        id: 'r-4',
+        title: 'Sayur Bening Bayam Wortel Segar',
+        category: 'Sayur & Kuah',
+        time: 15,
+        servings: 3,
+        avatarBg: '#e0f5f5',
+        avatarColor: '#147a77',
+        tip: 'Sayur bayam sebaiknya langsung disajikan hangat dan tidak dipanaskan berulang kali.',
+        ingredients: [
+          { name: 'Bayam segar, petik daunnya', amount: '2 ikat', key: 'Bayam', shopCat: 'Sayur & Segar' },
+          { name: 'Wortel, potong bulat tipis', amount: '1 buah', key: 'Wortel', shopCat: 'Sayur & Segar' },
+          { name: 'Bawang merah, iris tipis', amount: '4 siung', key: 'Bawang Merah', shopCat: 'Bumbu & Dapur' },
+          { name: 'Tomat merah, potong 4 bagian', amount: '1 buah', key: 'Tomat', shopCat: 'Sayur & Segar' }
+        ],
+        steps: [
+          'Didihkan 750 ml air bersama irisan bawang merah dan potongan wortel selama 5 menit.',
+          'Bumbui garam dan sejumput gula pasir, koreksi rasa kuahnya.',
+          'Masukkan daun bayam dan tomat, masak selama 2 menit hingga layu lalu matikan kompor.'
+        ]
+      },
+      {
+        id: 'r-5',
+        title: 'Nasi Goreng Kampung Telur Kecap',
+        category: 'Menu Lengkap',
+        time: 15,
+        servings: 2,
+        avatarBg: '#ebe8fc',
+        avatarColor: '#5b4bb7',
+        tip: 'Gunakan nasi putih dingin dari kulkas agar butirannya terpisah rapi dan tidak lembek.',
+        ingredients: [
+          { name: 'Nasi putih dingin', amount: '2 piring', key: 'Nasi Putih', shopCat: 'Lainnya' },
+          { name: 'Telur ayam', amount: '2 butir', key: 'Telur', shopCat: 'Protein' },
+          { name: 'Bawang merah dan bawang putih', amount: '4 & 2 siung', key: 'Bawang Merah', shopCat: 'Bumbu & Dapur' },
+          { name: 'Cabai rawit merah', amount: '3 buah', key: 'Cabai', shopCat: 'Bumbu & Dapur' },
+          { name: 'Kecap manis', amount: '1,5 sdm', key: 'Kecap Manis', shopCat: 'Bumbu & Dapur' }
+        ],
+        steps: [
+          'Ulek kasar bawang merah, bawang putih, dan cabai rawit.',
+          'Buat telur orak-arik di wajan, sisihkan di pinggir, lalu tumis bumbu ulek hingga harum.',
+          'Masukkan nasi putih, kecap manis, dan garam, aduk dengan api besar hingga beraroma panggang.'
+        ]
+      },
+      {
+        id: 'r-6',
+        title: 'Telur Dadar Tebal Daun Bawang',
+        category: 'Lauk Utama',
+        time: 15,
+        servings: 3,
+        avatarBg: '#fff7db',
+        avatarColor: '#9a6b00',
+        tip: 'Kocok telur sampai berbuih ringan dan gunakan api sedang agar bagian dalam matang merata.',
+        ingredients: [
+          { name: 'Telur ayam', amount: '4 butir', key: 'Telur', shopCat: 'Protein' },
+          { name: 'Bawang merah, iris halus', amount: '5 siung', key: 'Bawang Merah', shopCat: 'Bumbu & Dapur' },
+          { name: 'Bawang putih, cincang', amount: '2 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+          { name: 'Cabai merah iris', amount: '2 buah', key: 'Cabai', shopCat: 'Bumbu & Dapur' }
+        ],
+        steps: [
+          'Kocok lepas telur bersama garam dan merica hingga sedikit berbuih.',
+          'Masukkan irisan bawang merah, bawang putih, dan cabai, aduk rata.',
+          'Goreng di wajan cekung dengan api sedang hingga kedua sisi kecokelatan.'
+        ]
+      },
+      {
+        id: 'r-7',
+        title: 'Sup Ayam Wortel Kentang Bening',
+        category: 'Sayur & Kuah',
+        time: 35,
+        servings: 4,
+        avatarBg: '#e0f5f5',
+        avatarColor: '#1e9b98',
+        tip: 'Tumis bawang putih geprek sebentar sebelum masuk ke panci kaldu agar kuah lebih harum.',
+        ingredients: [
+          { name: 'Ayam potong', amount: '400 gr', key: 'Ayam', shopCat: 'Protein' },
+          { name: 'Wortel, potong bulat', amount: '2 buah', key: 'Wortel', shopCat: 'Sayur & Segar' },
+          { name: 'Kentang, potong dadu', amount: '2 buah', key: 'Kentang', shopCat: 'Sayur & Segar' },
+          { name: 'Bawang putih geprek', amount: '4 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+          { name: 'Tomat merah', amount: '1 buah', key: 'Tomat', shopCat: 'Sayur & Segar' }
+        ],
+        steps: [
+          'Rebus ayam dalam 1,2 liter air hingga mendidih dan kaldu keluar.',
+          'Tumis bawang putih hingga keemasan lalu masukkan ke panci sup.',
+          'Masukkan kentang dan wortel, masak 15 menit hingga empuk, bumbui garam dan merica.',
+          'Tambahkan potongan tomat menjelang api dimatikan.'
+        ]
+      },
+      {
+        id: 'r-8',
+        title: 'Udang Saus Tiram Bawang Putih',
+        category: 'Lauk Utama',
+        time: 18,
+        servings: 3,
+        avatarBg: '#ffece6',
+        avatarColor: '#c2593f',
+        tip: 'Masak udang tidak lebih dari 4 menit agar teksturnya tetap kenyal manis dan tidak alot.',
+        ingredients: [
+          { name: 'Udang segar, kupas punggungnya', amount: '300 gr', key: 'Udang', shopCat: 'Protein' },
+          { name: 'Bawang putih cincang', amount: '3 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+          { name: 'Bawang merah iris', amount: '4 siung', key: 'Bawang Merah', shopCat: 'Bumbu & Dapur' },
+          { name: 'Saus tiram dan kecap manis', amount: '2 sdm & 1 sdm', key: 'Saus Tiram', shopCat: 'Bumbu & Dapur' }
+        ],
+        steps: [
+          'Tumis bawang putih dan bawang merah hingga harum.',
+          'Masukkan udang, aduk cepat hingga berubah warna kemerahan.',
+          'Tuang saus tiram, kecap manis, dan 3 sendok makan air, masak hingga mengental.'
+        ]
+      },
+      {
+        id: 'r-9',
+        title: 'Tumis Brokoli Jamur Saus Tiram',
+        category: 'Sayur & Kuah',
+        time: 15,
+        servings: 3,
+        avatarBg: '#e0f5f5',
+        avatarColor: '#147a77',
+        tip: 'Blansir brokoli di air mendidih selama 1 menit sebelum ditumis agar warnanya hijau segar.',
+        ingredients: [
+          { name: 'Brokoli segar, potong per kuntum', amount: '1 bonggol', key: 'Brokoli', shopCat: 'Sayur & Segar' },
+          { name: 'Jamur tiram atau kancing', amount: '150 gr', key: 'Jamur', shopCat: 'Sayur & Segar' },
+          { name: 'Bawang putih cincang', amount: '3 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+          { name: 'Saus tiram', amount: '1,5 sdm', key: 'Saus Tiram', shopCat: 'Bumbu & Dapur' }
+        ],
+        steps: [
+          'Tumis bawang putih cincang hingga harum keemasan.',
+          'Masukkan jamur dan brokoli, tambahkan 4 sendok makan air.',
+          'Tuang saus tiram dan sedikit lada, aduk rata selama 2 menit lalu sajikan.'
+        ]
+      },
+      {
+        id: 'r-10',
+        title: 'Kari Kentang Telur Santan Ringan',
+        category: 'Menu Lengkap',
+        time: 30,
+        servings: 4,
+        avatarBg: '#ebe8fc',
+        avatarColor: '#5b4bb7',
+        tip: 'Aduk perlahan setelah santan masuk dan gunakan api kecil supaya santan tetap halus.',
+        ingredients: [
+          { name: 'Kentang, potong kotak', amount: '3 buah', key: 'Kentang', shopCat: 'Sayur & Segar' },
+          { name: 'Wortel, potong serong', amount: '2 buah', key: 'Wortel', shopCat: 'Sayur & Segar' },
+          { name: 'Telur rebus kupas', amount: '4 butir', key: 'Telur', shopCat: 'Protein' },
+          { name: 'Santan encer', amount: '400 ml', key: 'Santan', shopCat: 'Bumbu & Dapur' },
+          { name: 'Bawang merah dan bawang putih', amount: '5 & 3 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' }
+        ],
+        steps: [
+          'Tumis bawang merah, bawang putih, dan sedikit kunyit bubuk hingga harum.',
+          'Masukkan kentang dan wortel, tuang santan encer lalu masak hingga empuk.',
+          'Masukkan telur rebus kupas, bumbui garam dan gula, masak 5 menit hingga meresap.'
+        ]
+      }
+    ];
+
+    // ==================== STATE & PENYIMPANAN LOKAL ====================
+    const STORAGE_KEY = 'catatan_dapur_pastel_shell_v1';
+
+    const defaultFridge = ['Telur', 'Ayam', 'Bawang Putih', 'Bawang Merah', 'Cabai', 'Kecap Manis', 'Wortel', 'Nasi Putih'];
+    const defaultWeekPlan = {
+      'Senin__Sarapan': 'r-5',
+      'Senin__Makan Siang': 'r-1',
+      'Selasa__Makan Siang': 'r-3',
+      'Selasa__Makan Malam': 'r-4',
+      'Rabu__Makan Siang': 'r-7',
+      'Kamis__Sarapan': 'r-6',
+      'Kamis__Makan Siang': 'r-2',
+      'Kamis__Makan Malam': 'r-8',
+      'Jumat__Makan Siang': 'r-10',
+      'Sabtu__Makan Malam': 'r-9'
+    };
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        fridgeItems: defaultFridge,
+        favorites: ['r-1', 'r-5'],
+        aiRecipes: [],
+        weekPlan: defaultWeekPlan,
+        shoppingList: [
+          { id: 's-1', text: 'Daun kemangi segar (1 genggam)', category: 'Sayur & Segar', bought: false },
+          { id: 's-2', text: 'Tempe papan (1 papan)', category: 'Protein', bought: false }
+        ],
+        prepChecks: {}
+      };
+    }
+
+    const savedData = loadInitialState();
+
+    const appState = {
+      activeNav: 'jurnal',
+      selectedDay: 'Kamis',
+      selectedCategory: 'all',
+      searchQuery: '',
+      showAllRecipes: false,
+      fridgeItems: savedData.fridgeItems || [],
+      favorites: savedData.favorites || [],
+      aiRecipes: savedData.aiRecipes || [],
+      weekPlan: savedData.weekPlan || {},
+      shoppingList: savedData.shoppingList || [],
+      prepChecks: savedData.prepChecks || {},
+      activeDetailId: null,
+      activeSlotKey: null,
+      randomPair: []
+    };
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          fridgeItems: appState.fridgeItems,
+          favorites: appState.favorites,
+          aiRecipes: appState.aiRecipes,
+          weekPlan: appState.weekPlan,
+          shoppingList: appState.shoppingList,
+          prepChecks: appState.prepChecks
+        }));
+      } catch (e) {}
+    }
+
+    function getAllRecipes() {
+      return [...appState.aiRecipes, ...INITIAL_RECIPES];
+    }
+
+    function getRecipeById(id) {
+      return getAllRecipes().find(r => r.id === id) || null;
+    }
+
+    // ==================== NOTIFIKASI TOAST ====================
+    function showToast(msg) {
+      const area = document.getElementById('toastArea');
+      const item = document.createElement('div');
+      item.className = 'pointer-events-auto rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2 transition-opacity';
+      item.style.backgroundColor = 'var(--ink-dark)';
+      item.style.color = '#ffffff';
+      item.innerHTML = `
+        <span class="w-2 h-2 rounded-full" style="background-color: var(--butter-yellow);"></span>
+        <span>${msg}</span>
+      `;
+      area.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        setTimeout(() => item.remove(), 220);
+      }, 2600);
+    }
+
+    // ==================== KALKULASI KECOCOKAN BAHAN KULKAS ====================
+    function evaluateRecipeMatch(recipe) {
+      const total = recipe.ingredients.length;
+      if (appState.fridgeItems.length === 0) {
+        return { matched: 0, total, missing: recipe.ingredients, isReady: false };
+      }
+      const lowerFridge = appState.fridgeItems.map(i => i.toLowerCase().trim());
+      let matched = 0;
+      const missing = [];
+
+      recipe.ingredients.forEach(ing => {
+        const keyLow = (ing.key || ing.name).toLowerCase();
+        const nameLow = ing.name.toLowerCase();
+        const found = lowerFridge.some(f => keyLow.includes(f) || nameLow.includes(f) || f.includes(keyLow));
+        if (found) matched++;
+        else missing.push(ing);
+      });
+
+      return {
+        matched,
+        total,
+        missing,
+        isReady: missing.length <= 1
+      };
+    }
+
+    // ==================== UPDATE BADGE & RINGKASAN HEADER ====================
+    function updateAllBadges() {
+      const fridgeCount = appState.fridgeItems.length;
+      const plannedCount = Object.keys(appState.weekPlan).length;
+      const unboughtCount = appState.shoppingList.filter(i => !i.bought).length;
+
+      document.getElementById('sidebarFridgeBadge').textContent = fridgeCount;
+      document.getElementById('sidebarPlannerBadge').textContent = plannedCount;
+      document.getElementById('sidebarShopBadge').textContent = unboughtCount;
+      document.getElementById('headerFridgeText').textContent = `${fridgeCount} bahan kulkas`;
+      document.getElementById('headerShopCount').textContent = unboughtCount;
+    }
+
+    // ==================== RENDER GRAFIK BATANG 7 HARI ====================
+    function renderWeeklyChart() {
+      const container = document.getElementById('weeklyBarChart');
+      const detailStrip = document.getElementById('selectedDayDetailStrip');
+      container.innerHTML = '';
+
+      DAYS.forEach(day => {
+        const mealsForDay = MEAL_SLOTS
+          .map(slot => {
+            const recId = appState.weekPlan[`${day}__${slot}`];
+            const rec = recId ? getRecipeById(recId) : null;
+            return rec ? { slot, recipe: rec } : null;
+          })
+          .filter(Boolean);
+
+        const count = mealsForDay.length;
+        const isSelected = appState.selectedDay === day;
+        // Tinggi batang proporsional (minimal 26px agar tetap terlihat rapi saat 0)
+        const heightPx = count === 0 ? 26 : 44 + count * 36;
+
+        const col = document.createElement('button');
+        col.type = 'button';
+        col.className = `chart-bar-col focus:outline-none ${isSelected ? 'is-selected' : ''}`;
+        col.setAttribute('aria-label', `${day}: ${count} menu terjadwal`);
+
+        col.innerHTML = `
+          ${isSelected ? `
+            <div class="chart-tooltip">
+              <span class="block text-sm font-extrabold" style="color: var(--teal-frame);">${count} Menu</span>
+              <span class="block text-[11px] font-medium" style="color: var(--ink-muted);">${day}</span>
+            </div>
+          ` : ''}
+          <div class="chart-bar-pill" style="height: ${heightPx}px;"></div>
+          <span class="mt-2.5 text-xs font-bold" style="color: ${isSelected ? 'var(--ink-dark)' : 'var(--ink-muted)'};">${day.slice(0, 3)}</span>
+        `;
+
+        col.addEventListener('click', () => {
+          appState.selectedDay = day;
+          renderWeeklyChart();
+        });
+
+        container.appendChild(col);
+      });
+
+      // Detail hari yang sedang dipilih di bawah grafik
+      const selectedMeals = MEAL_SLOTS
+        .map(slot => {
+          const recId = appState.weekPlan[`${appState.selectedDay}__${slot}`];
+          const rec = recId ? getRecipeById(recId) : null;
+          return rec ? `${slot}: ${rec.title}` : null;
+        })
+        .filter(Boolean);
+
+      detailStrip.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold" style="background-color: var(--warn-bg); color: var(--warn-ink);">${appState.selectedDay}</span>
+          <span style="color: var(--ink-body);">
+            ${selectedMeals.length > 0 ? selectedMeals.join(' • ') : 'Belum ada menu dijadwalkan pada hari ini.'}
+          </span>
+        </div>
+        <button type="button" id="btnQuickEditSelectedDay" class="text-xs font-bold hover:underline" style="color: var(--teal-frame); min-height: 36px;">
+          Atur jadwal ${appState.selectedDay} &rarr;
+        </button>
+      `;
+
+      document.getElementById('btnQuickEditSelectedDay').addEventListener('click', () => {
+        switchNav('planner');
+      });
+    }
+
+    // ==================== RENDER DAFTAR RESEP DI BERANDA ====================
+    function renderJurnalRecipes() {
+      const listEl = document.getElementById('jurnalRecipeList');
+      let recipes = getAllRecipes();
+
+      if (appState.selectedCategory === 'ready') {
+        recipes = recipes.filter(r => evaluateRecipeMatch(r).isReady);
+      } else if (appState.selectedCategory === 'saved') {
+        recipes = recipes.filter(r => appState.favorites.includes(r.id));
+      } else if (appState.selectedCategory !== 'all') {
+        recipes = recipes.filter(r => r.category === appState.selectedCategory);
+      }
+
+      if (appState.searchQuery.trim() !== '') {
+        const q = appState.searchQuery.toLowerCase().trim();
+        recipes = recipes.filter(r =>
+          r.title.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          r.ingredients.some(i => i.name.toLowerCase().includes(q) || (i.key && i.key.toLowerCase().includes(q)))
+        );
+      }
+
+      // Urutkan berdasarkan kecocokan kulkas
+      if (appState.fridgeItems.length > 0) {
+        recipes = [...recipes].sort((a, b) => {
+          const ma = evaluateRecipeMatch(a);
+          const mb = evaluateRecipeMatch(b);
+          return (mb.matched / mb.total) - (ma.matched / ma.total);
+        });
+      }
+
+      const visibleList = appState.showAllRecipes ? recipes : recipes.slice(0, 5);
+      document.getElementById('showAllLabel').textContent = appState.showAllRecipes ? 'Tampilkan ringkas' : `Lihat semua (${recipes.length})`;
+
+      listEl.innerHTML = '';
+
+      if (visibleList.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-10 text-center space-y-2">
+            <p class="text-sm font-bold" style="color: var(--ink-dark);">Tidak ada resep yang sesuai filter</p>
+            <p class="text-xs" style="color: var(--ink-muted);">Coba pilih kategori Semua atau tambahkan bahan baru di Cek Kulkas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      visibleList.forEach(recipe => {
+        const match = evaluateRecipeMatch(recipe);
+        const missingCount = match.missing.length;
+        const isReady = appState.fridgeItems.length > 0 && missingCount === 0;
+        const statusBg = isReady ? 'var(--mint-bg)' : 'var(--warn-bg)';
+        const statusColor = isReady ? 'var(--mint-ink)' : 'var(--warn-ink)';
+        const statusLabel = appState.fridgeItems.length === 0
+          ? recipe.category
+          : isReady
+            ? 'Siap Masak'
+            : `Kurang ${missingCount} Bahan`;
+
+        const row = document.createElement('div');
+        row.className = 'recipe-row';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-[200px] flex-1">
+            <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background-color: ${recipe.avatarBg || '#e0f5f5'}; color: ${recipe.avatarColor || '#1e9b98'};">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 11h16v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-4Z" />
+                <line x1="3" y1="11" x2="21" y2="11" />
+                <path d="M9 11V8a3 3 0 0 1 6 0v3" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <button type="button" data-open-detail="${recipe.id}" class="text-left font-bold text-sm sm:text-[15px] hover:underline truncate block max-w-full" style="color: var(--ink-dark);">
+                ${recipe.title}
+              </button>
+              <span class="text-xs font-medium block mt-0.5" style="color: var(--ink-muted);">
+                ${recipe.time} menit • ${recipe.servings} porsi ${recipe.isAi ? '• Racikan AI' : ''}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+            <span class="text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap" style="background-color: ${statusBg}; color: ${statusColor};">
+              ${statusLabel}
+            </span>
+
+            <span class="hidden sm:inline-block text-xs font-bold w-16 text-right" style="color: var(--ink-dark);">
+              ${match.matched}/${match.total} bahan
+            </span>
+
+            <button type="button" data-open-detail="${recipe.id}" class="btn-soft px-3.5 text-xs">
+              Buka
+            </button>
+          </div>
+        `;
+
+        row.querySelectorAll(`[data-open-detail="${recipe.id}"]`).forEach(btn => {
+          btn.addEventListener('click', () => openDetailModal(recipe.id));
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    // ==================== RENDER VIEW CEK KULKAS ====================
+    function renderFridgeView() {
+      const grid = document.getElementById('fridgeChipsGrid');
+      const counter = document.getElementById('fridgeViewCounter');
+      const previewList = document.getElementById('fridgeMatchedPreviewList');
+
+      const allNames = Array.from(new Set([...DEFAULT_FRIDGE_OPTIONS, ...appState.fridgeItems]));
+      grid.innerHTML = '';
+
+      allNames.forEach(item => {
+        const active = appState.fridgeItems.some(f => f.toLowerCase() === item.toLowerCase());
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `fridge-chip ${active ? 'is-active' : ''}`;
+        chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        chip.innerHTML = active
+          ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg><span>${item}</span>`
+          : `<span>${item}</span>`;
+
+        chip.addEventListener('click', () => toggleFridgeIngredient(item));
+        grid.appendChild(chip);
+      });
+
+      counter.textContent = `${appState.fridgeItems.length} bahan dipilih`;
+
+      // Tampilkan 4 resep paling cocok
+      const sorted = [...getAllRecipes()].sort((a, b) => {
+        const ma = evaluateRecipeMatch(a);
+        const mb = evaluateRecipeMatch(b);
+        return (mb.matched / mb.total) - (ma.matched / ma.total);
+      }).slice(0, 4);
+
+      previewList.innerHTML = '';
+      sorted.forEach(recipe => {
+        const match = evaluateRecipeMatch(recipe);
+        const row = document.createElement('div');
+        row.className = 'recipe-row';
+        row.innerHTML = `
+          <div>
+            <p class="font-bold text-sm" style="color: var(--ink-dark);">${recipe.title}</p>
+            <p class="text-xs" style="color: var(--ink-muted);">${recipe.category} • ${recipe.time} menit</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold px-3 py-1 rounded-full" style="background-color: var(--mint-bg); color: var(--mint-ink);">
+              Cocok ${match.matched}/${match.total} bahan
+            </span>
+            <button type="button" class="btn-soft px-3.5 text-xs">Buka</button>
+          </div>
+        `;
+        row.querySelector('button').addEventListener('click', () => openDetailModal(recipe.id));
+        previewList.appendChild(row);
+      });
+    }
+
+    function toggleFridgeIngredient(name) {
+      const clean = name.trim();
+      if (!clean) return;
+      const idx = appState.fridgeItems.findIndex(f => f.toLowerCase() === clean.toLowerCase());
+      if (idx >= 0) appState.fridgeItems.splice(idx, 1);
+      else appState.fridgeItems.push(clean);
+
+      persistState();
+      updateAllBadges();
+      renderFridgeView();
+      renderJurnalRecipes();
+    }
+
+    // ==================== PERACIK RESEP AI (GEMINI API + FALLBACK LOKAL) ====================
+    async function generateRecipeViaGemini(ingredients, style, duration, preference) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `Kamu adalah asisten masak rumahan Indonesia yang ramah dan praktis.
+Racik satu resep masakan rumahan Indonesia dari bahan yang disebutkan pengguna.
+Aturan wajib:
+1. Gunakan Bahasa Indonesia yang natural dan jelas.
+2. DILARANG menggunakan emoji apa pun.
+3. DILARANG menggunakan karakter em-dash atau en-dash. Gunakan koma, titik, atau tanda kurung.
+4. Kategori harus salah satu dari: "Lauk Utama", "Sayur & Kuah", atau "Menu Lengkap".
+5. Setiap bahan memiliki kategori belanja ("shopCat") salah satu dari: "Sayur & Segar", "Protein", "Bumbu & Dapur", atau "Lainnya".`;
+
+      const userPrompt = `Bahan tersedia: ${ingredients}. Gaya masakan: ${style}. Target waktu: ${duration} menit. Catatan tambahan: ${preference || 'Tidak ada'}.`;
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                title: { type: "STRING" },
+                category: { type: "STRING" },
+                time: { type: "INTEGER" },
+                servings: { type: "INTEGER" },
+                tip: { type: "STRING" },
+                ingredients: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      name: { type: "STRING" },
+                      amount: { type: "STRING" },
+                      key: { type: "STRING" },
+                      shopCat: { type: "STRING" }
+                    },
+                    required: ["name", "amount", "key", "shopCat"]
+                  }
+                },
+                steps: {
+                  type: "ARRAY",
+                  items: { type: "STRING" }
+                }
+              },
+              required: ["title", "category", "time", "servings", "tip", "ingredients", "steps"]
+            }
+          }
+        })
+      });
+
+      if (!response.ok) throw new Error('API tidak tersedia');
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Respons kosong');
+
+      const parsed = JSON.parse(text);
+      const validCats = ['Lauk Utama', 'Sayur & Kuah', 'Menu Lengkap'];
+
+      return {
+        id: 'ai-' + Date.now(),
+        title: parsed.title,
+        category: validCats.includes(parsed.category) ? parsed.category : 'Lauk Utama',
+        time: Number(parsed.time) || Number(duration) || 20,
+        servings: Number(parsed.servings) || 2,
+        avatarBg: '#e0f5f5',
+        avatarColor: '#1e9b98',
+        tip: parsed.tip || 'Masak dengan api sedang dan koreksi rasa sebelum disajikan.',
+        ingredients: parsed.ingredients || [],
+        steps: parsed.steps || [],
+        isAi: true
+      };
+    }
+
+    function createLocalFallbackRecipe(ingredients, style, duration) {
+      const items = ingredients.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      const mainLabel = items.slice(0, 3).join(' dan ') || 'Bahan Dapur';
+      const ingList = items.map(item => ({
+        name: item,
+        amount: 'secukupnya',
+        key: item,
+        shopCat: 'Sayur & Segar'
+      }));
+
+      ingList.push(
+        { name: 'Bawang putih, iris tipis', amount: '3 siung', key: 'Bawang Putih', shopCat: 'Bumbu & Dapur' },
+        { name: 'Bawang merah, iris tipis', amount: '4 siung', key: 'Bawang Merah', shopCat: 'Bumbu & Dapur' },
+        { name: 'Garam, lada, dan sedikit gula', amount: 'secukupnya', key: 'Bumbu dasar', shopCat: 'Bumbu & Dapur' }
+      );
+
+      return {
+        id: 'ai-' + Date.now(),
+        title: `Tumis ${mainLabel} (${style})`,
+        category: 'Lauk Utama',
+        time: Number(duration) || 20,
+        servings: 2,
+        avatarBg: '#fff7db',
+        avatarColor: '#9a6b00',
+        tip: 'Tumis irisan bawang hingga harum keemasan terlebih dahulu sebelum memasukkan bahan utama agar aroma lebih sedap.',
+        ingredients: ingList,
+        steps: [
+          `Cuci bersih dan potong semua bahan utama (${mainLabel}) dengan ukuran seragam.`,
+          'Panaskan 2 sendok makan minyak, tumis irisan bawang merah dan bawang putih hingga harum.',
+          'Masukkan bahan utama, aduk rata dengan api sedang sambil menambahkan sedikit air bila diperlukan.',
+          'Bumbui garam, lada, dan sejumput gula pasir, masak hingga matang meresap lalu angkat.'
+        ],
+        isAi: true
+      };
+    }
+
+    function renderAiGeneratedCard(recipe, isOfflineFallback) {
+      const panel = document.getElementById('aiOutputPanel');
+      panel.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold px-3 py-1 rounded-full" style="background-color: var(--mint-bg); color: var(--mint-ink);">
+              ${isOfflineFallback ? 'Racikan Cerdas Dapur' : 'Resep AI Siap'}
+            </span>
+            <span class="text-xs font-medium" style="color: var(--ink-muted);">${recipe.time} menit • ${recipe.servings} porsi</span>
+          </div>
+
+          <div>
+            <h2 class="text-xl font-extrabold" style="color: var(--ink-dark);">${recipe.title}</h2>
+            <p class="text-xs mt-1 leading-relaxed" style="color: var(--ink-body);">${recipe.tip}</p>
+          </div>
+
+          <div class="rounded-2xl p-3.5 border space-y-1.5" style="background-color: var(--surface-subtle); border-color: var(--border-light);">
+            <p class="text-xs font-bold" style="color: var(--ink-dark);">Bahan Utama (${recipe.ingredients.length} item):</p>
+            <p class="text-xs leading-relaxed" style="color: var(--ink-body);">
+              ${recipe.ingredients.map(i => `${i.name} (${i.amount})`).join(', ')}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" id="btnPreviewAiDetail" class="btn-soft flex-1 px-4 text-xs sm:text-sm">Lihat Cara Masak</button>
+            <button type="button" id="btnSaveAiPermanent" class="btn-teal flex-1 px-4 text-xs sm:text-sm">Simpan ke Jurnal Masak</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnPreviewAiDetail').addEventListener('click', () => {
+        if (!getRecipeById(recipe.id)) {
+          appState.aiRecipes.unshift(recipe);
+          persistState();
+          renderJurnalRecipes();
+        }
+        openDetailModal(recipe.id);
+      });
+
+      document.getElementById('btnSaveAiPermanent').addEventListener('click', (e) => {
+        if (!getRecipeById(recipe.id)) {
+          appState.aiRecipes.unshift(recipe);
+        }
+        if (!appState.favorites.includes(recipe.id)) {
+          appState.favorites.push(recipe.id);
+        }
+        persistState();
+        renderJurnalRecipes();
+        showToast('Resep racikan AI disimpan permanen ke Jurnal Masak.');
+        e.currentTarget.textContent = 'Sudah Tersimpan';
+        e.currentTarget.disabled = true;
+      });
+    }
+
+    // ==================== RENDER RENCANA MINGGUAN ====================
+    function renderPlannerView() {
+      const grid = document.getElementById('plannerDaysGrid');
+      grid.innerHTML = '';
+
+      DAYS.forEach(day => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-4 border space-y-3 bg-white';
+        card.style.borderColor = 'var(--border-light)';
+
+        const slotsHtml = MEAL_SLOTS.map(slot => {
+          const key = `${day}__${slot}`;
+          const recId = appState.weekPlan[key];
+          const rec = recId ? getRecipeById(recId) : null;
+
+          if (rec) {
+            return `
+              <div class="rounded-xl p-3 space-y-1" style="background-color: #f2fbfb;">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--teal-frame);">${slot}</span>
+                  <button type="button" data-del-slot="${key}" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white" style="color: var(--ink-muted);" aria-label="Hapus menu ${slot} hari ${day}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+                <button type="button" data-open-slot-rec="${rec.id}" class="text-left text-xs sm:text-sm font-bold hover:underline block" style="color: var(--ink-dark);">
+                  ${rec.title}
+                </button>
+                <span class="block text-[11px]" style="color: var(--ink-muted);">${rec.time} menit</span>
+              </div>
+            `;
+          }
+
+          return `
+            <button type="button" data-add-slot="${key}" class="w-full rounded-xl p-3 border border-dashed text-left flex items-center justify-between hover:bg-[#f8fbfc] transition-colors" style="border-color: #cfe3ea; min-height: 48px;">
+              <div>
+                <span class="block text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-muted);">${slot}</span>
+                <span class="text-xs font-medium" style="color: var(--ink-body);">+ Pilih menu</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between pb-2 border-b" style="border-color: #f0f5f7;">
+            <h2 class="font-extrabold text-base" style="color: var(--ink-dark);">${day}</h2>
+          </div>
+          <div class="space-y-2.5">${slotsHtml}</div>
+        `;
+
+        card.querySelectorAll('[data-del-slot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            delete appState.weekPlan[btn.dataset.delSlot];
+            persistState();
+            updateAllBadges();
+            renderPlannerView();
+            renderWeeklyChart();
+          });
+        });
+
+        card.querySelectorAll('[data-open-slot-rec]').forEach(btn => {
+          btn.addEventListener('click', () => openDetailModal(btn.dataset.openSlotRec));
+        });
+
+        card.querySelectorAll('[data-add-slot]').forEach(btn => {
+          btn.addEventListener('click', () => openSlotModal(btn.dataset.addSlot));
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // ==================== RENDER DAFTAR BELANJA ====================
+    function addShoppingItem(text, category = 'Bumbu & Dapur') {
+      const clean = text.trim();
+      if (!clean) return;
+      if (appState.shoppingList.some(i => i.text.toLowerCase() === clean.toLowerCase())) return;
+
+      appState.shoppingList.unshift({
+        id: 'shop-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        text: clean,
+        category,
+        bought: false
+      });
+      persistState();
+      updateAllBadges();
+      renderShoppingView();
+    }
+
+    function renderShoppingView() {
+      const container = document.getElementById('shoppingListContainer');
+
+      if (appState.shoppingList.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl p-8 border text-center space-y-2" style="background-color: var(--surface-subtle); border-color: var(--border-light);">
+            <h2 class="text-base font-bold" style="color: var(--ink-dark);">Daftar belanja masih kosong</h2>
+            <p class="text-xs max-w-md mx-auto" style="color: var(--ink-muted);">Buka resep mana saja untuk menambahkan bahan yang kurang, atau ketik kebutuhan dapur Anda pada kolom di atas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const categories = ['Sayur & Segar', 'Protein', 'Bumbu & Dapur', 'Lainnya'];
+      container.innerHTML = '';
+
+      categories.forEach(cat => {
+        const items = appState.shoppingList.filter(i => (i.category || 'Lainnya') === cat);
+        if (items.length === 0) return;
+
+        const block = document.createElement('div');
+        block.className = 'rounded-2xl p-4 sm:p-5 border bg-white space-y-3';
+        block.style.borderColor = 'var(--border-light)';
+
+        block.innerHTML = `
+          <div class="flex items-center justify-between pb-2 border-b" style="border-color: #f0f5f7;">
+            <span class="text-xs font-bold px-3 py-1 rounded-full" style="background-color: var(--mint-bg); color: var(--mint-ink);">${cat}</span>
+            <span class="text-xs font-medium" style="color: var(--ink-muted);">${items.length} item</span>
+          </div>
+          <ul class="divide-y divide-slate-100">
+            ${items.map(item => `
+              <li class="py-2.5 flex items-center justify-between gap-3">
+                <label class="flex items-center gap-3 flex-1 cursor-pointer min-h-[36px]">
+                  <input type="checkbox" data-check-shop="${item.id}" ${item.bought ? 'checked' : ''} class="w-5 h-5 rounded accent-[#1e9b98] cursor-pointer shrink-0" />
+                  <span class="text-sm ${item.bought ? 'line-through opacity-50' : 'font-medium'}" style="color: var(--ink-dark);">${item.text}</span>
+                </label>
+                <button type="button" data-remove-shop="${item.id}" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100" style="color: var(--ink-muted);" aria-label="Hapus ${item.text}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+
+        block.querySelectorAll('[data-check-shop]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const target = appState.shoppingList.find(i => i.id === cb.dataset.checkShop);
+            if (target) {
+              target.bought = cb.checked;
+              persistState();
+              updateAllBadges();
+              renderShoppingView();
+            }
+          });
+        });
+
+        block.querySelectorAll('[data-remove-shop]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.shoppingList = appState.shoppingList.filter(i => i.id !== btn.dataset.removeShop);
+            persistState();
+            updateAllBadges();
+            renderShoppingView();
+          });
+        });
+
+        container.appendChild(block);
+      });
+    }
+
+    // ==================== MODAL DETAIL RESEP ====================
+    function openDetailModal(recipeId) {
+      const recipe = getRecipeById(recipeId);
+      if (!recipe) return;
+
+      appState.activeDetailId = recipeId;
+      const match = evaluateRecipeMatch(recipe);
+
+      document.getElementById('detailCatBadge').textContent = recipe.category;
+      const statusBadge = document.getElementById('detailStatusBadge');
+      if (appState.fridgeItems.length === 0) {
+        statusBadge.textContent = `${recipe.ingredients.length} Bahan`;
+        statusBadge.style.backgroundColor = 'var(--warn-bg)';
+        statusBadge.style.color = 'var(--warn-ink)';
+      } else if (match.missing.length === 0) {
+        statusBadge.textContent = 'Siap Masak (Semua Bahan Ada)';
+        statusBadge.style.backgroundColor = 'var(--mint-bg)';
+        statusBadge.style.color = 'var(--mint-ink)';
+      } else {
+        statusBadge.textContent = `Kurang ${match.missing.length} Bahan`;
+        statusBadge.style.backgroundColor = 'var(--warn-bg)';
+        statusBadge.style.color = 'var(--warn-ink)';
+      }
+
+      const aiBadge = document.getElementById('detailAiBadge');
+      const delAiBtn = document.getElementById('btnDetailDeleteAi');
+      if (recipe.isAi) {
+        aiBadge.classList.remove('hidden');
+        delAiBtn.classList.remove('hidden');
+        delAiBtn.dataset.confirm = 'false';
+        document.getElementById('detailDeleteAiLabel').textContent = 'Hapus Resep AI';
+      } else {
+        aiBadge.classList.add('hidden');
+        delAiBtn.classList.add('hidden');
+      }
+
+      document.getElementById('detailModalTitle').textContent = recipe.title;
+      document.getElementById('detailModalMeta').textContent = `${recipe.time} menit • ${recipe.servings} porsi`;
+      document.getElementById('detailChefTip').textContent = recipe.tip;
+      document.getElementById('detailScheduleDay').value = appState.selectedDay;
+
+      updateDetailFavoriteBtn(recipeId);
+
+      const missingTarget = appState.fridgeItems.length > 0 ? match.missing : recipe.ingredients;
+      document.getElementById('detailAddMissingLabel').textContent = missingTarget.length > 0
+        ? `Tambah ${missingTarget.length} Bahan Kurang ke Belanja`
+        : 'Semua Bahan Sudah Ada';
+
+      // Daftar bahan dengan checkbox persiapan
+      const ingList = document.getElementById('detailIngredientsList');
+      ingList.innerHTML = '';
+      const lowerFridge = appState.fridgeItems.map(i => i.toLowerCase());
+      const checkedArr = appState.prepChecks[recipe.id] || [];
+
+      recipe.ingredients.forEach((ing, idx) => {
+        const keyLow = (ing.key || ing.name).toLowerCase();
+        const inFridge = lowerFridge.length > 0 && lowerFridge.some(f => keyLow.includes(f) || ing.name.toLowerCase().includes(f));
+        const isChecked = checkedArr.includes(idx);
+
+        const li = document.createElement('li');
+        li.className = 'p-3.5 flex items-center justify-between gap-3';
+        li.style.backgroundColor = isChecked ? '#f8fbfc' : '#ffffff';
+        li.innerHTML = `
+          <label class="flex items-center gap-3 flex-1 cursor-pointer min-h-[36px]">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} class="w-5 h-5 rounded accent-[#1e9b98] cursor-pointer shrink-0" />
+            <div class="text-sm ${isChecked ? 'line-through opacity-55' : ''}">
+              <span class="font-semibold" style="color: var(--ink-dark);">${ing.name}</span>
+              <span class="ml-1" style="color: var(--ink-muted);">(${ing.amount})</span>
+              ${inFridge ? `<span class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style="background-color: var(--mint-bg); color: var(--mint-ink);">Ada di kulkas</span>` : ''}
+            </div>
+          </label>
+          <button type="button" class="btn-soft px-3 text-xs shrink-0">+ Belanja</button>
+        `;
+
+        const cb = li.querySelector('input[type="checkbox"]');
+        cb.addEventListener('change', () => {
+          const cur = appState.prepChecks[recipe.id] || [];
+          if (cb.checked) {
+            if (!cur.includes(idx)) cur.push(idx);
+          } else {
+            const p = cur.indexOf(idx);
+            if (p >= 0) cur.splice(p, 1);
+          }
+          appState.prepChecks[recipe.id] = cur;
+          persistState();
+          openDetailModal(recipe.id);
+        });
+
+        li.querySelector('button').addEventListener('click', () => {
+          addShoppingItem(`${ing.name} (${ing.amount})`, ing.shopCat || 'Bumbu & Dapur');
+          showToast(`"${ing.name}" ditambahkan ke Daftar Belanja.`);
+        });
+
+        ingList.appendChild(li);
+      });
+
+      // Langkah memasak
+      const stepsList = document.getElementById('detailStepsList');
+      stepsList.innerHTML = '';
+      recipe.steps.forEach((step, idx) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-2xl p-3.5 border flex items-start gap-3 cursor-pointer transition-opacity';
+        li.style.backgroundColor = 'var(--surface-subtle)';
+        li.style.borderColor = 'var(--border-light)';
+        li.innerHTML = `
+          <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5" style="background-color: var(--teal-frame); color: #ffffff;">${idx + 1}</span>
+          <p class="text-sm leading-relaxed flex-1" style="color: var(--ink-dark);">${step}</p>
+        `;
+        li.addEventListener('click', () => {
+          const done = li.dataset.done === 'true';
+          li.dataset.done = done ? 'false' : 'true';
+          li.style.opacity = done ? '1' : '0.5';
+        });
+        stepsList.appendChild(li);
+      });
+
+      const modal = document.getElementById('recipeDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('btnCloseDetailModal').focus();
+    }
+
+    function updateDetailFavoriteBtn(recipeId) {
+      const isFav = appState.favorites.includes(recipeId);
+      const icon = document.getElementById('detailFavIcon');
+      const label = document.getElementById('detailFavLabel');
+      icon.setAttribute('fill', isFav ? 'currentColor' : 'none');
+      icon.style.color = isFav ? '#e11d48' : 'currentColor';
+      label.textContent = isFav ? 'Tersimpan di Favorit' : 'Simpan Favorit';
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('recipeDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      appState.activeDetailId = null;
+    }
+
+    // ==================== MODAL ACAK MENU ====================
+    function openRandomModal() {
+      rerollRandomPair();
+      const modal = document.getElementById('randomMenuModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('btnCloseRandomModal').focus();
+    }
+
+    function closeRandomModal() {
+      const modal = document.getElementById('randomMenuModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function rerollRandomPair() {
+      const all = getAllRecipes();
+      const mains = all.filter(r => r.category === 'Lauk Utama' || r.category === 'Menu Lengkap');
+      const sides = all.filter(r => r.category === 'Sayur & Kuah');
+
+      const mainPick = mains[Math.floor(Math.random() * mains.length)] || all[0];
+      const sidePool = sides.length > 0 ? sides : all.filter(r => r.id !== mainPick.id);
+      const sidePick = sidePool[Math.floor(Math.random() * sidePool.length)] || all[1];
+
+      appState.randomPair = [mainPick, sidePick];
+
+      const container = document.getElementById('randomPairContainer');
+      container.innerHTML = appState.randomPair.map((r, idx) => `
+        <div class="rounded-2xl p-4 flex items-center justify-between gap-3" style="background-color: ${idx === 0 ? 'var(--card-sky)' : 'var(--mint-bg)'};">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider" style="color: ${idx === 0 ? 'var(--teal-dark)' : 'var(--mint-ink)'};">${idx === 0 ? 'Menu Utama' : 'Pendamping Sayur'}</span>
+            <h3 class="font-extrabold text-base mt-0.5" style="color: var(--ink-dark);">${r.title}</h3>
+            <p class="text-xs mt-0.5" style="color: var(--ink-body);">${r.time} menit • ${r.servings} porsi</p>
+          </div>
+          <button type="button" data-open-rand-rec="${r.id}" class="btn-soft px-3.5 text-xs shrink-0">Detail</button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-open-rand-rec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeRandomModal();
+          openDetailModal(btn.dataset.openRandRec);
+        });
+      });
+    }
+
+    // ==================== MODAL SLOT PICKER ====================
+    function openSlotModal(slotKey) {
+      appState.activeSlotKey = slotKey;
+      const [day, slot] = slotKey.split('__');
+      document.getElementById('slotModalSub').textContent = `${day} • ${slot}`;
+      const input = document.getElementById('slotSearchInput');
+      input.value = '';
+      renderSlotRecipes('');
+      const modal = document.getElementById('slotModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+    }
+
+    function closeSlotModal() {
+      const modal = document.getElementById('slotModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      appState.activeSlotKey = null;
+    }
+
+    function renderSlotRecipes(query) {
+      const list = document.getElementById('slotRecipesList');
+      const q = query.toLowerCase().trim();
+      const filtered = getAllRecipes().filter(r => r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q));
+
+      list.innerHTML = filtered.map(r => `
+        <button type="button" data-pick-rec="${r.id}" class="w-full p-3.5 rounded-2xl border text-left hover:bg-[#f2fbfb] transition-colors flex items-center justify-between gap-2" style="border-color: var(--border-light); min-height: 48px;">
+          <div>
+            <p class="font-bold text-sm" style="color: var(--ink-dark);">${r.title}</p>
+            <p class="text-xs" style="color: var(--ink-muted);">${r.category} • ${r.time} menit</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full" style="background-color: var(--mint-bg); color: var(--mint-ink);">Pilih</span>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('[data-pick-rec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (appState.activeSlotKey) {
+            appState.weekPlan[appState.activeSlotKey] = btn.dataset.pickRec;
+            persistState();
+            updateAllBadges();
+            renderPlannerView();
+            renderWeeklyChart();
+            showToast('Menu berhasil dipasang pada jadwal.');
+            closeSlotModal();
+          }
+        });
+      });
+    }
+
+    // ==================== NAVIGASI HALAMAN & DRAWER MOBILE ====================
+    function switchNav(navName) {
+      appState.activeNav = navName;
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.nav === navName);
+      });
+
+      ['jurnal', 'kulkas', 'ai', 'planner', 'belanja'].forEach(view => {
+        const el = document.getElementById(`view-${view}`);
+        if (el) el.classList.toggle('hidden', view !== navName);
+      });
+
+      if (navName === 'jurnal') {
+        renderWeeklyChart();
+        renderJurnalRecipes();
+      } else if (navName === 'kulkas') {
+        renderFridgeView();
+      } else if (navName === 'planner') {
+        renderPlannerView();
+      } else if (navName === 'belanja') {
+        renderShoppingView();
+      }
+
+      closeMobileDrawer();
+    }
+
+    function openMobileDrawer() {
+      document.getElementById('appSidebar').classList.add('is-open');
+      document.getElementById('mobileDrawerBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileDrawer() {
+      document.getElementById('appSidebar').classList.remove('is-open');
+      document.getElementById('mobileDrawerBackdrop').classList.add('hidden');
+    }
+
+    // ==================== INISIALISASI EVENT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      updateAllBadges();
+      renderWeeklyChart();
+      renderJurnalRecipes();
+
+      // Sidebar Navigation
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchNav(btn.dataset.nav));
+      });
+
+      // Mobile Drawer Controls
+      document.getElementById('btnOpenMobileNav').addEventListener('click', openMobileDrawer);
+      document.getElementById('btnCloseMobileNav').addEventListener('click', closeMobileDrawer);
+      document.getElementById('mobileDrawerBackdrop').addEventListener('click', closeMobileDrawer);
+
+      // Header Shortcuts & Search
+      document.getElementById('btnHeaderFridgeStatus').addEventListener('click', () => switchNav('kulkas'));
+      document.getElementById('btnHeaderShopping').addEventListener('click', () => switchNav('belanja'));
+
+      document.getElementById('globalSearchInput').addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        if (appState.activeNav !== 'jurnal') {
+          switchNav('jurnal');
+        } else {
+          renderJurnalRecipes();
+        }
+      });
+
+      // Tombol Pintas ke Peracik AI & Acak Menu
+      document.getElementById('btnTopOpenAi').addEventListener('click', () => switchNav('ai'));
+      document.getElementById('btnCardOpenAi').addEventListener('click', () => switchNav('ai'));
+      document.getElementById('btnSidebarRandom').addEventListener('click', () => {
+        closeMobileDrawer();
+        openRandomModal();
+      });
+
+      // Kategori Pil di Beranda
+      document.querySelectorAll('#jurnalCategoryPills button').forEach(pill => {
+        pill.addEventListener('click', () => {
+          appState.selectedCategory = pill.dataset.cat;
+          document.querySelectorAll('#jurnalCategoryPills button').forEach(p => {
+            const active = p.dataset.cat === appState.selectedCategory;
+            p.className = `${active ? 'btn-teal' : 'btn-soft'} px-4 text-xs shrink-0`;
+          });
+          renderJurnalRecipes();
+        });
+      });
+
+      document.getElementById('btnToggleShowAllRecipes').addEventListener('click', () => {
+        appState.showAllRecipes = !appState.showAllRecipes;
+        renderJurnalRecipes();
+      });
+
+      // Cek Kulkas Events
+      document.getElementById('btnClearFridgeAll').addEventListener('click', () => {
+        appState.fridgeItems = [];
+        persistState();
+        updateAllBadges();
+        renderFridgeView();
+        renderJurnalRecipes();
+      });
+
+      document.getElementById('btnGoToRecipesFromFridge').addEventListener('click', () => switchNav('jurnal'));
+
+      document.getElementById('fridgeCustomForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('fridgeCustomInput');
+        if (input.value.trim()) {
+          toggleFridgeIngredient(input.value.trim());
+          input.value = '';
+        }
+      });
+
+      // Peracik AI Events
+      document.getElementById('btnPullFromFridge').addEventListener('click', () => {
+        if (appState.fridgeItems.length === 0) {
+          showToast('Belum ada bahan dipilih di Cek Kulkas.');
+          return;
+        }
+        document.getElementById('aiIngredientsField').value = appState.fridgeItems.join(', ');
+        showToast('Bahan dari kulkas disalin.');
+      });
+
+      document.getElementById('aiGeneratorForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const ingredients = document.getElementById('aiIngredientsField').value.trim();
+        if (!ingredients) return;
+
+        const style = document.getElementById('aiStyleField').value;
+        const duration = document.getElementById('aiDurationField').value;
+        const preference = document.getElementById('aiPreferenceField').value.trim();
+
+        const btn = document.getElementById('btnSubmitAiRecipe');
+        const panel = document.getElementById('aiOutputPanel');
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        panel.innerHTML = `
+          <div class="text-center space-y-2 py-8">
+            <p class="text-sm font-bold" style="color: var(--ink-dark);">Sedang menakar bumbu dan menyusun resep...</p>
+            <p class="text-xs" style="color: var(--ink-muted);">Menyesuaikan dengan ${ingredients}</p>
+          </div>
+        `;
+
+        try {
+          const generated = await generateRecipeViaGemini(ingredients, style, duration, preference);
+          renderAiGeneratedCard(generated, false);
+        } catch (err) {
+          const fallback = createLocalFallbackRecipe(ingredients, style, duration);
+          renderAiGeneratedCard(fallback, true);
+        } finally {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+        }
+      });
+
+      // Rencana Mingguan Events
+      document.getElementById('btnAutoFillPlanner').addEventListener('click', () => {
+        const all = getAllRecipes();
+        let added = 0;
+        DAYS.forEach((day, dIdx) => {
+          MEAL_SLOTS.forEach((slot, sIdx) => {
+            const key = `${day}__${slot}`;
+            if (!appState.weekPlan[key]) {
+              appState.weekPlan[key] = all[(dIdx * 3 + sIdx) % all.length].id;
+              added++;
+            }
+          });
+        });
+        persistState();
+        updateAllBadges();
+        renderPlannerView();
+        renderWeeklyChart();
+        showToast(added > 0 ? `${added} slot jadwal kosong terisi otomatis.` : 'Semua slot minggu ini sudah terisi.');
+      });
+
+      document.getElementById('btnSendWeekToShop').addEventListener('click', () => {
+        const ids = Object.values(appState.weekPlan);
+        if (ids.length === 0) {
+          showToast('Jadwal mingguan masih kosong.');
+          return;
+        }
+        ids.forEach(id => {
+          const rec = getRecipeById(id);
+          if (rec) {
+            rec.ingredients.forEach(ing => {
+              addShoppingItem(`${ing.name} (${ing.amount})`, ing.shopCat || 'Bumbu & Dapur');
+            });
+          }
+        });
+        showToast(`Bahan dari ${ids.length} menu dikirim ke Daftar Belanja.`);
+      });
+
+      let clearPlannerTimer = null;
+      document.getElementById('btnClearPlanner').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const label = document.getElementById('clearPlannerText');
+        if (btn.dataset.confirm !== 'true') {
+          btn.dataset.confirm = 'true';
+          label.textContent = 'Klik lagi untuk konfirmasi';
+          clearTimeout(clearPlannerTimer);
+          clearPlannerTimer = setTimeout(() => {
+            btn.dataset.confirm = 'false';
+            label.textContent = 'Kosongkan Jadwal';
+          }, 4000);
+          return;
+        }
+        appState.weekPlan = {};
+        persistState();
+        updateAllBadges();
+        renderPlannerView();
+        renderWeeklyChart();
+        btn.dataset.confirm = 'false';
+        label.textContent = 'Kosongkan Jadwal';
+        showToast('Jadwal mingguan berhasil dikosongkan.');
+      });
+
+      // Daftar Belanja Events
+      document.getElementById('addManualShopForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('manualShopInput');
+        const cat = document.getElementById('manualShopCat').value;
+        if (input.value.trim()) {
+          addShoppingItem(input.value.trim(), cat);
+          input.value = '';
+          showToast('Item ditambahkan ke Daftar Belanja.');
+        }
+      });
+
+      document.getElementById('btnCopyShopList').addEventListener('click', () => {
+        if (appState.shoppingList.length === 0) {
+          showToast('Daftar belanja masih kosong.');
+          return;
+        }
+        const lines = ['Daftar Belanja Catatan Dapur:', ''];
+        appState.shoppingList.forEach(i => {
+          lines.push(`${i.bought ? '[x]' : '[ ]'} ${i.text} (${i.category})`);
+        });
+        const ta = document.createElement('textarea');
+        ta.value = lines.join('\n');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Daftar belanja disalin ke clipboard.');
+      });
+
+      document.getElementById('btnClearCheckedShop').addEventListener('click', () => {
+        appState.shoppingList = appState.shoppingList.filter(i => !i.bought);
+        persistState();
+        updateAllBadges();
+        renderShoppingView();
+        showToast('Item yang sudah terbeli dihapus.');
+      });
+
+      // Modal Detail Resep Events
+      document.getElementById('btnCloseDetailModal').addEventListener('click', closeDetailModal);
+      document.getElementById('detailModalBackdrop').addEventListener('click', closeDetailModal);
+
+      document.getElementById('btnDetailFav').addEventListener('click', () => {
+        const id = appState.activeDetailId;
+        if (!id) return;
+        const idx = appState.favorites.indexOf(id);
+        if (idx >= 0) {
+          appState.favorites.splice(idx, 1);
+          showToast('Dihapus dari favorit.');
+        } else {
+          appState.favorites.push(id);
+          showToast('Disimpan ke favorit.');
+        }
+        persistState();
+        updateDetailFavoriteBtn(id);
+        renderJurnalRecipes();
+      });
+
+      document.getElementById('btnDetailAddMissing').addEventListener('click', () => {
+        const rec = getRecipeById(appState.activeDetailId);
+        if (!rec) return;
+        const match = evaluateRecipeMatch(rec);
+        const list = appState.fridgeItems.length > 0 ? match.missing : rec.ingredients;
+        if (list.length === 0) {
+          showToast('Semua bahan sudah tersedia di kulkas.');
+          return;
+        }
+        list.forEach(ing => addShoppingItem(`${ing.name} (${ing.amount})`, ing.shopCat || 'Bumbu & Dapur'));
+        showToast(`${list.length} bahan dimasukkan ke Daftar Belanja.`);
+      });
+
+      document.getElementById('btnDetailConfirmSchedule').addEventListener('click', () => {
+        if (!appState.activeDetailId) return;
+        const day = document.getElementById('detailScheduleDay').value;
+        const meal = document.getElementById('detailScheduleMeal').value;
+        appState.weekPlan[`${day}__${meal}`] = appState.activeDetailId;
+        persistState();
+        updateAllBadges();
+        renderWeeklyChart();
+        renderPlannerView();
+        showToast(`Dijadwalkan pada ${day} (${meal}).`);
+      });
+
+      let delAiTimer = null;
+      document.getElementById('btnDetailDeleteAi').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const label = document.getElementById('detailDeleteAiLabel');
+        if (btn.dataset.confirm !== 'true') {
+          btn.dataset.confirm = 'true';
+          label.textContent = 'Klik lagi untuk hapus';
+          clearTimeout(delAiTimer);
+          delAiTimer = setTimeout(() => {
+            btn.dataset.confirm = 'false';
+            label.textContent = 'Hapus Resep AI';
+          }, 4000);
+          return;
+        }
+        const targetId = appState.activeDetailId;
+        appState.aiRecipes = appState.aiRecipes.filter(r => r.id !== targetId);
+        appState.favorites = appState.favorites.filter(id => id !== targetId);
+        Object.keys(appState.weekPlan).forEach(k => {
+          if (appState.weekPlan[k] === targetId) delete appState.weekPlan[k];
+        });
+        persistState();
+        updateAllBadges();
+        closeDetailModal();
+        renderJurnalRecipes();
+        renderWeeklyChart();
+        showToast('Resep racikan AI dihapus.');
+      });
+
+      // Modal Acak Menu Events
+      document.getElementById('btnCloseRandomModal').addEventListener('click', closeRandomModal);
+      document.getElementById('randomModalBackdrop').addEventListener('click', closeRandomModal);
+      document.getElementById('btnRerollPair').addEventListener('click', rerollRandomPair);
+
+      document.getElementById('btnApplyPairToSelectedDay').addEventListener('click', () => {
+        const day = appState.selectedDay || 'Kamis';
+        if (appState.randomPair[0]) appState.weekPlan[`${day}__Makan Siang`] = appState.randomPair[0].id;
+        if (appState.randomPair[1]) appState.weekPlan[`${day}__Makan Malam`] = appState.randomPair[1].id;
+        persistState();
+        updateAllBadges();
+        renderWeeklyChart();
+        renderPlannerView();
+        closeRandomModal();
+        showToast(`Pasangan menu dipasang pada jadwal ${day}.`);
+      });
+
+      // Modal Slot Picker Events
+      document.getElementById('btnCloseSlotModal').addEventListener('click', closeSlotModal);
+      document.getElementById('slotModalBackdrop').addEventListener('click', closeSlotModal);
+      document.getElementById('slotSearchInput').addEventListener('input', (e) => {
+        renderSlotRecipes(e.target.value);
+      });
+
+      // Tutup seluruh modal & drawer mobile dengan tombol Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          closeRandomModal();
+          closeSlotModal();
+          closeMobileDrawer();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+```
